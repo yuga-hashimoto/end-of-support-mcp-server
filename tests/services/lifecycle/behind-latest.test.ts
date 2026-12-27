@@ -77,6 +77,30 @@ describe('what follows the number', () => {
   ])('is not ordered for a prerelease: %s %s', (product, version) => {
     expect(behind(product, version)).toBe('unknown');
   });
+
+  it.each([
+    'registry.k8s.io/kube-apiserver:v1.35.0-rc.1',
+    'quay.io/argoproj/argocd:v3.0.0-rc1',
+    'mcr.microsoft.com/dotnet/aspnet:11.0.0-preview.6-alpine3.24',
+    'python:3.15.3-rc.1',
+    'pkg:docker/python@3.15.3-rc.1',
+    'pkg:oci/argocd?repository_url=quay.io/argoproj/argocd&tag=v3.0.0-rc1',
+  ])('is not ordered for an image prerelease tag: %s', (image) => {
+    expect(behind(image)).toBe('unknown');
+  });
+
+  it('keeps base_image and ordinary patch comparison for non-prerelease image tags', () => {
+    const dotnetPreview = relatedTo('mcr.microsoft.com/dotnet/aspnet:11.0.0-preview.6-alpine3.24');
+    expect(dotnetPreview).toContainEqual(
+      expect.objectContaining({
+        relation: 'base_image',
+        product: expect.objectContaining({ name: 'alpine-linux' }),
+        cycle: expect.objectContaining({ name: '3.24' }),
+      }),
+    );
+    expect(behind('node:20.20.2-alpine3.19')).toBe('no');
+    expect(behind('python:3.15.3-slim-bookworm')).toBe('no');
+  });
 });
 
 describe('nothing to compare', () => {

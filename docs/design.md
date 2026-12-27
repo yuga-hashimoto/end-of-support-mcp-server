@@ -751,7 +751,7 @@ Compare the numeric components of the input version and `latest.name`, left to r
 | Azul Zulu | compare with `custom.latestJdkVersion`, else unknown |
 | Java 8 and older | compare update numbers when both sides show one (`8u381`, `1.8.0_381`, Corretto's `8.392.08.1`), else unknown |
 | Java 9 and later, when only one side has a second component other than 0 | a vendor's own number (GraalVM `25.6.5.1`) is not a Java version |
-| A prerelease tag | ordering is not numeric |
+| A prerelease tag (including a prerelease marker immediately after an image tag's leading version) | ordering is not numeric |
 
 SQL Server has two servicing branches. The install is behind when it is below `custom.latestGdr`, or between `latestGdr` and `latest`; equal to either is `no`.
 

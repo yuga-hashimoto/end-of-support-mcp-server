@@ -49,7 +49,7 @@ export function compareWithLatest(
   }
   const text = contract(version);
   const current = readInstalled(installed, text);
-  if (PRERELEASE.test(current.tail)) return 'unknown';
+  if (PRERELEASE.test(current.tail) || isPrereleaseTag(source)) return 'unknown';
   const latest = readVersion(cycle.latest.name);
   if (latest.numbers.length === 0) return 'unknown';
 
@@ -147,6 +147,19 @@ function readJavaUpdate(text: string): number | undefined {
 function readInstalled({ numbers, suffix, text: number }: VersionToken, text: string): Version {
   const start = text.indexOf(number + suffix);
   return { numbers, tail: start < 0 ? suffix : text.slice(start + number.length) };
+}
+
+/**
+ * Container image tags drop everything from the first hyphen before cycle matching, which would
+ * otherwise hide markers like `-rc.1` or `-preview.6` from patch comparison.
+ */
+function isPrereleaseTag(source: MatchedResolution['source']): boolean {
+  if (source.kind !== 'image' || !source.tag) return false;
+  const tag = contract(source.tag)
+    .replace(/^(?:windowsservercore|nanoserver)-/, '')
+    .replace(/ltsc(?=\d)/, '');
+  const lead = /^v?\d+(?:\.\d+)*/.exec(tag);
+  return lead !== null && PRERELEASE.test(tag.slice(lead[0].length));
 }
 
 function readVersion(name: string): Version {

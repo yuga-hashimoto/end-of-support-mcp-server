@@ -146,7 +146,7 @@ const MATCHING_RULES = {
   'both fields':
     'version is read together with the version text in product. When the two name different releases, the result is ambiguous.',
   images:
-    'In repository:tag, the number before the first hyphen is the version, and a system named in the tag becomes base_image. A repository in an unknown namespace is not matched by its last word.',
+    'In repository:tag, the number before the first hyphen is the version, and a system named in the tag becomes base_image. A prerelease marker right after that leading version keeps behind_latest unknown. A repository in an unknown namespace is not matched by its last word.',
   'ranges and lists':
     'A range such as >=18 or ^3.9, or a list such as 20.04, 22.04, stands for every release it allows. It is no installed version, so it matches only when one release is left, and behind_latest stays unknown.',
   'several products':
